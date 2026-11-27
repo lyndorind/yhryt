@@ -24,3 +24,9 @@ def get_items() -> list[dict[str, int | str]]:
 @app.get("/items/{item_id}")
 def get_item(item_id: int) -> dict[str, int | str]:
     return {"id": item_id, "name": f"Item {item_id}"}
+
+
+
+@app.get("/info")
+def get_info() -> dict[str, str]:
+    return {"service": "lab2-rest-service"}
