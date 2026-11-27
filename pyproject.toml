@@ -1,0 +1,15 @@
+[project]
+name = "lab2-rest-service"
+version = "0.1.0"
+description = "REST API service for Git version control lab"
+readme = "README.md"
+authors = [
+    { name = "Yurii Hrytsiuk", email = "hrytsiuk.yurii_zk41@edu.kpi.ua" }
+]
+license = { text = "MIT" }
+keywords = ["fastapi", "rest", "api", "git", "kpi"]
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.165.0",
+    "uvicorn>=0.54.0",
+]
