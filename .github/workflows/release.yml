@@ -1,0 +1,68 @@
+name: Build and Release on Main
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'LICENSE'
+      - 'CODE_OF_CONDUCT.md'
+      - 'CONTRIBUTING.md'
+      - 'SECURITY.md'
+      - 'SUPPORT.md'
+      - 'README.md'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build package & Publish Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Build package and generate SHA-256 checksum
+        run: |
+          uv build
+          cd dist
+          sha256sum * > SHA256SUMS.txt
+
+      - name: Extract version and changelog notes
+        id: meta
+        run: |
+          python3 - << 'EOF'
+          import os, re, tomllib
+
+          with open("pyproject.toml", "rb") as f:
+              version = tomllib.load(f)["project"]["version"]
+
+          with open("CHANGELOG.md", "r", encoding="utf-8") as f:
+              changelog = f.read()
+
+          pattern = rf"## \[{re.escape(version)}\][^\n]*\n(.*?)(?=\n## \[|\Z)"
+          match = re.search(pattern, changelog, re.DOTALL)
+          notes = match.group(1).strip() if match else f"Release v{version}"
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"version={version}\n")
+              out.write("notes<<EOF_NOTES\n")
+              out.write(f"{notes}\n")
+              out.write("EOF_NOTES\n")
+          EOF
+
+      - name: Create tag and GitHub Release
+        uses: ./.github/actions/create-release
+        with:
+          version: ${{ steps.meta.outputs.version }}
+          release_notes: ${{ steps.meta.outputs.notes }}
+          files: dist/*
+          token: ${{ secrets.GITHUB_TOKEN }}

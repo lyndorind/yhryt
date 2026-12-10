@@ -1,0 +1,42 @@
+name: Create Tag and GitHub Release
+description: Creates an annotated git tag and publishes a GitHub Release with build assets
+
+inputs:
+  version:
+    description: Release version without 'v' prefix (e.g. 0.2.0)
+    required: true
+  release_notes:
+    description: Release notes extracted from CHANGELOG.md
+    required: true
+  files:
+    description: Path pattern for release assets
+    required: true
+  token:
+    description: GitHub token with contents write permission
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Create and push git tag
+      shell: bash
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        TAG="v${{ inputs.version }}"
+        if git rev-parse "$TAG" >/dev/null 2>&1; then
+          echo "Tag $TAG already exists"
+        else
+          git tag -a "$TAG" -m "Release $TAG"
+          git push origin "$TAG"
+        fi
+
+    - name: Create GitHub Release and upload assets
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+      run: |
+        TAG="v${{ inputs.version }}"
+        gh release create "$TAG" ${{ inputs.files }} \
+          --title "Release $TAG" \
+          --notes "${{ inputs.release_notes }}"
