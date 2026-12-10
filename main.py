@@ -2,7 +2,18 @@ from fastapi import FastAPI
 
 app = FastAPI()
 
+from datetime import datetime, timezone
 
+START_TIME = datetime.now(timezone.utc).isoformat()
+
+
+@app.get("/status")
+def get_status():
+    return {
+        "status": "running",
+        "version": "0.2.0",
+        "started_at": START_TIME,
+    }
 @app.get("/")
 def read_root() -> dict[str, str]:
     return {"message": "Welcome to the REST service!"}

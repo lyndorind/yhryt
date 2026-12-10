@@ -20,3 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Service version endpoint `GET /version`.
 - Items endpoints `GET /items` and `GET /items/{item_id}`.
 - Service metadata endpoint `GET /info`.
+
+## [0.2.0] - 2026-12-10
+
+### Added
+- New monitoring endpoint `GET /status` returning service runtime state and startup timestamp.
